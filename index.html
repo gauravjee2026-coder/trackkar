@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <meta name="theme-color" content="#f7f6f2">
-<title>Execution Protocol | AceGenie</title>
+<title>Trackar</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Instrument+Serif:ital@0;1&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap" rel="stylesheet">
@@ -762,6 +762,9 @@ html[data-theme="dark"] .topbar.scrolled { box-shadow: 0 14px 34px -14px rgba(0,
                     <button class="tab-btn active" onclick="switchMainView('cockpit')" id="tab-cockpit">
                         Today Cockpit <span class="tab-kbd">1</span>
                     </button>
+                    <button class="tab-btn" onclick="switchMainView('eduniti')" id="tab-eduniti">
+                     EDUNITI Checklist <span class="tab-kbd">8</span>
+                    </button>
                     <button class="tab-btn" onclick="switchMainView('planner')" id="tab-planner">
                         Week Planner <span class="tab-kbd">2</span>
                     </button>
@@ -831,7 +834,7 @@ html[data-theme="dark"] .topbar.scrolled { box-shadow: 0 14px 34px -14px rgba(0,
                                             <span class="big-metric blue" id="qftDays">—</span>
                                         </div>
                                         <div class="target-item">
-                                            <span class="target-label">Streak (8H/60Q)</span>
+                                            <span class="target-label">Streak (10H/120Q)</span>
                                             <span class="big-metric" style="color: var(--accent-emerald); display: flex; align-items: center; gap: 4px;">
                                                 <span id="currentStreak">0</span><span style="font-size: 22px;">🔥</span>
                                             </span>
@@ -994,7 +997,28 @@ html[data-theme="dark"] .topbar.scrolled { box-shadow: 0 14px 34px -14px rgba(0,
                     </div>
                 </div>
             </div>
-
+<!-- VIEW 8: EDUNITI CHECKLIST -->
+<div id="view-eduniti" class="view-section">
+    <div class="cal-header">
+        <div>
+            <div class="panel-subtitle">EDITABLE GOOGLE SHEET</div>
+            <div class="cal-title">EDUNITI Checklist</div>
+        </div>
+        <div class="cal-nav">
+            <a class="action-btn secondary" href="https://docs.google.com/spreadsheets/d/1rlYstBbgrSbh_9DE9gY-ULL3Bb5wY2G4k1g0-CxrXF8/edit?usp=sharing" target="_blank" rel="noopener">Open in New Tab ↗</a>
+        </div>
+    </div>
+    <div class="dot-frame">
+        <div class="panel-card" style="padding: 10px;">
+            <iframe
+                src="https://docs.google.com/spreadsheets/d/1rlYstBbgrSbh_9DE9gY-ULL3Bb5wY2G4k1g0-CxrXF8/edit?usp=sharing&rm=minimal"
+                style="width: 100%; height: 80vh; min-height: 650px; border: 0; border-radius: var(--radius-lg);"
+                loading="lazy"
+                title="EDUNITI Checklist">
+            </iframe>
+        </div>
+    </div>
+</div>
             <!-- VIEW 2: WEEK PLANNER BOARD -->
             <div id="view-planner" class="view-section">
                 <div class="cal-header">
@@ -2047,7 +2071,7 @@ function confirmRestore() {
 let currentView = 'cockpit';
 function switchMainView(view) {
     currentView = view;
-    ['cockpit', 'planner', 'goals', 'syllabus', 'chapters', 'calendar', 'momentum'].forEach(v => {
+    ['cockpit', 'eduniti', 'planner', 'goals', 'syllabus', 'chapters', 'calendar', 'momentum'].forEach(v => {
         const btn = document.getElementById(`tab-${v}`);
         if(btn) btn.classList.toggle('active', v === view);
         const sec = document.getElementById(`view-${v}`);
@@ -3561,22 +3585,22 @@ function updateLiveMetrics(){
     // Streak Logic (8 Hrs + 60 Qs)
     let streak = 0, dStr = today;
     let tDay = getDay(today);
-    let tMet = (parseFirstNumber(tDay.hours) >= 8 && parseFirstNumber(tDay.qs) >= 60);
+    let tMet = (parseFirstNumber(tDay.hours) >= 10 && parseFirstNumber(tDay.qs) >= 120);
 
     if (tMet) {
         streak++; dStr = addDays(today, -1);
         while(dStr >= START_DATE) {
             let day = getDay(dStr);
-            if (parseFirstNumber(day.hours) >= 8 && parseFirstNumber(day.qs) >= 60) { streak++; dStr = addDays(dStr, -1); } else break;
+            if (parseFirstNumber(day.hours) >= 10 && parseFirstNumber(day.qs) >= 120) { streak++; dStr = addDays(dStr, -1); } else break;
         }
     } else {
         dStr = addDays(today, -1);
         if (dStr >= START_DATE) {
             let yDay = getDay(dStr);
-            if (parseFirstNumber(yDay.hours) >= 8 && parseFirstNumber(yDay.qs) >= 60) {
+            if (parseFirstNumber(yDay.hours) >= 10 && parseFirstNumber(yDay.qs) >= 120) {
                 while(dStr >= START_DATE) {
                     let day = getDay(dStr);
-                    if (parseFirstNumber(day.hours) >= 8 && parseFirstNumber(day.qs) >= 60) { streak++; dStr = addDays(dStr, -1); } else break;
+                    if (parseFirstNumber(day.hours) >= 10 && parseFirstNumber(day.qs) >= 120) { streak++; dStr = addDays(dStr, -1); } else break;
                 }
             }
         }
@@ -3639,6 +3663,7 @@ document.addEventListener("keydown",e=>{
         else if(e.key === "5") switchMainView('chapters');
         else if(e.key === "6") switchMainView('calendar');
         else if(e.key === "7") switchMainView('momentum');
+        else if(e.key === "8") switchMainView('eduniti');
     }
     if(e.key==="Enter"&&!e.shiftKey&&e.target.matches(".todo-input")){
         e.preventDefault();
